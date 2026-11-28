@@ -34,3 +34,17 @@ Skills live in bucket folders under `skills/`:
 - Install commands are copied word for word from `.agents/install-block.md`.
 
 Terms used here: `GLOSSARY.md`.
+
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues on this repo (the skills' default, so no `issue-tracker.md`). Issues are public: the rule 8 scrub applies to every title, body and comment. Requests are judged against "What this repo is not" in `README.md`.
+
+### Triage labels
+
+Canonical names, unchanged. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` at the root, decisions in `.agents/adr/`. See `docs/agents/domain.md`.
