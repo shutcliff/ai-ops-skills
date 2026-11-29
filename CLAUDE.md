@@ -31,6 +31,6 @@ Skills live in bucket folders under `skills/`:
 - Edits happen here only, through a pull request, from any computer. Commits use the owner's personal email.
 - New items come from the owner's private work repo, by a pull request she approves. Nothing arrives automatically.
 - Install commands are copied word for word from `.agents/install-block.md`.
-- This repo is the **source** of every skill in it. A copy in another plugin (for example a company's internal plugin) is made by a copy step, carries a note with its origin and version, and is never edited by hand. What happens to a copy if the owner leaves: decision 0004.
+- This repo is the **source** of every skill in it. A copy in another plugin (for example a company's internal plugin) is made by a copy step, never edited by hand, and does not name this repo; the copy step records which version it holds. What happens to a copy if the owner leaves: decision 0004.
 
 Terms used here: `GLOSSARY.md`.
