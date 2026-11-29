@@ -25,6 +25,7 @@ The one text of the standard, for every Claude Code agent, skill, command or sub
 - A **check that cannot fail** is a stub (a function that does nothing yet), a function no caller invokes, or a comparison of a value to itself. It fails "Writes are protected" when it guards a write, and "Who decides each number: Claude or code" otherwise; never both.
 - A **proof case** is one real input paired with the result someone wrote down before running it.
 - A **real system** is anything outside the audited folder and the person's own working folder; a local report or draft the run creates for the person is not a write to a real system.
+- An **instructions-only skill** is an audited folder with no code files (.py, .js, .ts, .sh and the like, anywhere outside `evaluations/`) whose own steps write nothing to a real system. The audit checks the code half by looking at the files and the writes half from the instruction text; a person confirms that no step writes to a real system.
 - A **probe** is a small script in the repository that talks to the live systems and writes a timestamped result file into the operator's state directory, which the audit reads as dated evidence.
 
 ## What the audit reads, and what it leaves alone
@@ -169,7 +170,11 @@ A repository may add its own rules on top (a readme per skill, a manifest entry,
 
 ### Proof cases exist and run
 
-**Pass.** An `evaluations/` (or `evals/`) folder with at least 3 proof cases per skill or product the agent ships, run automatically (CI or a pre-merge command in the pull-request template). A dry-run flag for every step that writes. Before merge, each case has been run 3 times and passed all 3; the report counts cases that passed all three, not once.
+**Counting cases.** A markdown file can hold several cases, one per `## ` heading; the case name is the heading text before any colon. A file `tests.md` with `## Test A: ...` to `## Test H: ...` is 8 cases. Each JSON or YAML file is one case. `runs.md` is the run log, not a case.
+
+**Pass for an instructions-only skill.** An `evaluations/` (or `evals/`) folder with at least 3 proof cases, and a run log `evaluations/runs.md` with one line per run: `YYYY-MM-DD · <model> · <case name> · pass|fail[ · what failed]`. Every case has at least one `pass` line dated on or after the skill's last change. No runner and no 3-runs rule are needed. The last change is the latest git commit date touching SKILL.md or `references/`, or, outside git, the newest modification time of those files. Adding lines to the run log never moves it. Fail: fewer than 3 cases, or a case with no current pass line; the finding names those cases and the line to add.
+
+**Pass for any other skill or agent.** An `evaluations/` (or `evals/`) folder with at least 3 proof cases per skill or product the agent ships, run automatically (CI or a pre-merge command in the pull-request template). A dry-run flag for every step that writes. Before merge, each case has been run 3 times and passed all 3; the report counts cases that passed all three, not once.
 
 A model-invoked skill also has one case where a realistic prompt starts it and one where a near prompt must not.
 
