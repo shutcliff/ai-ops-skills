@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0
+
+- Promoted task-router to `operations/` (model-invoked): picks the model and effort for every subagent and new session, two passes for batch work, at most 5 helpers at once, re-runs only failures. A `references/house-rules.md` file, when present, wins over its defaults. 6 proof cases, including one where it must start and one where it must stay quiet.
+
 ## 0.5.0
 
 - agent-readiness-audit: an instructions-only skill (no scripts, writes nothing to a real system) passes the Proof check with at least 3 proof cases and a dated pass for each in `evaluations/runs.md`, on or after its last change. No runner and no 3-runs rule for these skills; skills with code keep the full rule. A markdown file can hold several proof cases, one per heading (decision 0003).
