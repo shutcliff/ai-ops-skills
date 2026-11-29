@@ -81,6 +81,11 @@ for skill in sys.argv[1:]:
         fail(f"{path}: description is {len(d)} characters, the limit is 1024")
     elif d.startswith(("I ", "You ")):
         fail(f"{path}: description starts with 'I ' or 'You '; write it in the third person")
+    allowed = {"name", "description", "argument-hint", "disable-model-invocation", "user-invocable",
+               "allowed-tools", "model", "license"}
+    extra = sorted(set(fm) - allowed)
+    if extra:
+        fail(f"{path}: frontmatter field(s) {', '.join(extra)} not allowed; keep name, description and Claude Code's own skill fields")
     lines = body.count("\n") + 1
     if lines >= 500:
         fail(f"{path}: body is {lines} lines, keep it under 500")
