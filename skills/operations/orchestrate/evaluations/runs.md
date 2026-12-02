@@ -40,3 +40,5 @@ One line per run: `YYYY-MM-DD · <model> · <case name> · pass|fail[ · what fa
 2026-12-01 · Sonnet 5.5 · Test I · pass · round 4, judged by a separate agent
 2026-12-01 · Sonnet 5.5 · Test J · pass · round 4, judged by a separate agent
 2026-12-01 · Sonnet 5.5 · Test E · fail · round 4: the plan never said it re-reads plan.md on every wake-up (judged by a separate agent)
+2026-12-01 · Sonnet 5.5 · Test E · not counted · round 5: the prompt hinted at the failed line
+2026-12-01 · Sonnet 5.5 · Test E · pass · round 5, original prompt, judged by a separate agent
