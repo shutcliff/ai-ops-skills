@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0
+
+- agent-readiness-audit: an instructions-only skill (no scripts, writes nothing to a real system) passes the Proof check with at least 3 proof cases and a dated pass for each in `evaluations/runs.md`, on or after its last change. No runner and no 3-runs rule for these skills; skills with code keep the full rule. A markdown file can hold several proof cases, one per heading (decision 0003).
+- Repo rules: the proof rule lives in the audit only; frontmatter holds only `name`, `description` and Claude Code's own skill fields, checked by the skill lint; this repo is the source of its skills and copies in other plugins are never edited by hand (decision 0004). Glossary: proof case, instructions-only skill, run log, source, copy.
+
 ## 0.4.0
 
 - Promoted agent-readiness-fix to `operations/` (model-invoked): applies an audit's fix plan. Structure changes go in directly; each behaviour change is shown with one "After this" sentence, written after a yes, then tested by a separate agent on fake data in a scratch copy. At the end it tests again any change a later change touched.

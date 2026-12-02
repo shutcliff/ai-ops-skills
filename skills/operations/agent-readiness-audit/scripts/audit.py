@@ -1055,13 +1055,94 @@ def check_another_laptop(root, inv, rep):
         rep.add("another-laptop", "PASS", "No committed secrets, no personal paths, and permission rules are scoped.")
 
 
+CODE_SUFFIXES = {".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".sh", ".bash", ".zsh", ".rb", ".go", ".pl", ".php", ".java", ".rs"}
+RUN_LINE_RE = re.compile(r"^\s*(\d{4}-\d{2}-\d{2}) \u00b7 (.+?) \u00b7 (.+?) \u00b7 (pass|fail)\b", re.I)
+LAST_CHANGE_OVERRIDE = ""  # set by --last-change, so a fixture can fix the date
+
+
+def proof_case_names(root, eval_dirs):
+    """Names of the proof cases. A markdown file holds one case per '## ' heading
+    (name = heading text before any colon); a markdown file with no such heading,
+    and each JSON or YAML file, is one case named by its file name. runs.md is the
+    run log, not a case."""
+    names = []
+    for d in eval_dirs:
+        for p in walk_all(root / d):
+            r = Path(rel(root / d, p))
+            if p.suffix not in {".json", ".yaml", ".yml", ".md"} or re.search(r"(result|fixture|mock)", str(r)) \
+                    or {"expected", "fixtures"} & set(r.parts) or p.name.lower() == "runs.md":
+                continue
+            if p.suffix == ".md":
+                heads = [re.sub(r"^##\s+", "", ln).split(":")[0].strip() for ln in read(p).splitlines() if re.match(r"^##\s+\S", ln)]
+                names += heads or [p.stem]
+            else:
+                names.append(p.stem)
+    return names
+
+
+def instructions_only(root, inv, rep):
+    """(True, why) when the folder has no code files outside evaluations/ and the
+    audit found no instruction that writes to a real system. The audit detects
+    the writes half from the instruction text (writes-protected, which runs
+    first); a person confirms it."""
+    code = [rel(root, p) for p in walk_all(root) if p.suffix in CODE_SUFFIXES
+            and (Path(rel(root, p)).parts or ("",))[0] not in {"evaluations", "evals", "eval"}]
+    wp = next((f for f in rep.findings if f.criterion == "writes-protected"), None)
+    writes = wp is not None and wp.result != "N/A"
+    return (not code and not writes), code, writes
+
+
+def skill_last_change(root):
+    """Date (YYYY-MM-DD) of the skill's last change: the latest git commit date
+    touching SKILL.md or references/ (so committing the run log never moves it), else the newest modification time of SKILL.md and
+    references/ (never evaluations/). --last-change overrides both, for tests."""
+    if LAST_CHANGE_OVERRIDE:
+        return LAST_CHANGE_OVERRIDE
+    try:
+        out = subprocess.run(["git", "-C", str(root), "log", "-1", "--format=%cs", "--", "SKILL.md", "references"], capture_output=True, text=True, timeout=20)
+        if out.returncode == 0 and re.match(r"\d{4}-\d{2}-\d{2}$", out.stdout.strip()):
+            return out.stdout.strip()
+    except Exception:  # noqa: BLE001
+        pass
+    files = [p for p in [root / "SKILL.md"] if p.is_file()] + [p for p in walk_all(root / "references") if (root / "references").exists()]
+    if not files:
+        return ""
+    return time.strftime("%Y-%m-%d", time.localtime(max(p.stat().st_mtime for p in files)))
+
+
 def check_proof_cases(root, inv, rep):
     unit_dirs = [d for d in ["tests", "test"] if (root / d).exists()]
     eval_dirs = [d for d in ["evaluations", "evals", "eval"] if (root / d).exists()]
     unit_files = sum(1 for d in unit_dirs for p in walk_all(root / d) if p.suffix in {".py", ".js", ".ts"})
-    eval_cases = [p for d in eval_dirs for p in walk_all(root / d) if p.suffix in {".json", ".yaml", ".yml", ".md"}
-                  and not re.search(r"(result|fixture|mock)", rel(root / d, p))
-                  and not {"expected", "fixtures"} & set(Path(rel(root / d, p)).parts)]
+    case_names = proof_case_names(root, eval_dirs)
+    eval_cases = case_names
+    light, code_files, writes = instructions_only(root, inv, rep)
+    if light:
+        runs_files = [p for d in eval_dirs for p in [root / d / "runs.md"] if p.is_file()]
+        last = skill_last_change(root)
+        passed = set()
+        for rf in runs_files:
+            for ln in read(rf).splitlines():
+                m = RUN_LINE_RE.match(ln)
+                if m and m.group(4).lower() == "pass" and m.group(1) >= last:
+                    passed.add(m.group(3).strip().lower())
+        missing = [n for n in case_names if n.strip().lower() not in passed]
+        summary = (f"instructions-only skill (no code files, no write to a real system found; a person confirms the no-writes half): "
+                   f"{len(case_names)} proof case(s) (3 needed, no runner needed); last change {last or 'unknown'}; "
+                   f"{len(case_names) - len(missing)} with a pass line on or after it.")
+        if len(case_names) < 3:
+            rep.add("proof-cases", "FAIL", summary + " An instructions-only skill needs at least 3 proof cases.",
+                    "Write at least 3 proof cases in evaluations/tests.md, one '## Case name: ...' heading each, with a real input and the result written before running. Then run each and add one line to evaluations/runs.md.",
+                    evidence=case_names[:6])
+        elif missing:
+            ex = missing[0]
+            rep.add("proof-cases", "FAIL", summary + " No current pass line for: " + ", ".join(missing[:6]) + ".",
+                    f"Run each case named and add one line per run to evaluations/runs.md, in this format: {time.strftime('%Y-%m-%d')} \u00b7 <model> \u00b7 {ex} \u00b7 pass (or fail \u00b7 what failed). "
+                    f"A pass counts only when dated on or after the last change ({last}). If the skill changed since, run these cases again.",
+                    evidence=[f"no pass line on or after {last}: {n}" for n in missing[:6]])
+        else:
+            rep.add("proof-cases", "PASS", summary)
+        return
     ci_text = "\n".join(read(c) for c in inv["ci"])
     ci_unit = bool(re.search(r"pytest|npm test|make test|go test|cargo test", ci_text))
     ci_eval = bool(re.search(r"evaluations?/|evals?/|run_evaluations|run_evals|plugin eval|promptfoo", ci_text))
@@ -1078,7 +1159,7 @@ def check_proof_cases(root, inv, rep):
     elif len(eval_cases) >= 3:
         rep.add("proof-cases", "WARN", summary + " Cases exist but nothing runs them automatically, so a prompt change can silently break them.",
                 "Add a CI step (or a pre-merge command in the PR template) that runs the cases and fails on any mismatch. Also check the cases cover every skill or product the agent ships, not just one.",
-                evidence=[rel(root, p) for p in eval_cases[:6]])
+                evidence=eval_cases[:6])
     elif unit_files:
         rep.add("proof-cases", "FAIL", summary + " Code is tested, Claude's output is not.",
                 "Create evaluations/ with 3 to 5 cases per skill: a real input plus the expected result written before running. Start from real failures. Run them at least 3 times each; report how many passed all 3.")
@@ -1992,10 +2073,13 @@ def main():
     ap.add_argument("--mode", choices=["auto", "before-run", "after-run"], default="auto",
                     help="whether to look for run evidence (default: auto, decided by what is on this machine)")
     ap.add_argument("--state-dir", default="", help="the operator's state directory holding run logs and probe results")
+    ap.add_argument("--last-change", default="", metavar="YYYY-MM-DD", help="override the skill's last-change date used by the instructions-only proof rule (for tests)")
     ap.add_argument("--trigger", choices=SHAPE_CHOICES["trigger"], help="survey answer: how it should start (default: inferred from the files)")
     ap.add_argument("--touches", type=touches_list, help="survey answer, comma list: what it touches (default: inferred from the files)")
     args = ap.parse_args()
     shape = {"trigger": args.trigger, "touches": args.touches}
+    global LAST_CHANGE_OVERRIDE
+    LAST_CHANGE_OVERRIDE = args.last_change
     root = Path(args.repo).resolve()
     if not root.exists():
         print(f"Path not found: {root}", file=sys.stderr)

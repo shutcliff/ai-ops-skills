@@ -1,0 +1,13 @@
+{
+ "case": "proof-light-stale",
+ "fixture": "fixtures/proof-light-stale",
+ "gate": "merge",
+ "ci": true,
+ "mode": "before-run",
+ "args": [
+  "--last-change",
+  "2026-03-10"
+ ],
+ "expected_exit": 1,
+ "why": "Same skill, but Test C's only pass line is dated 2026-03-02, before the last change on 2026-03-10. Proof cases must FAIL and name Test C."
+}
