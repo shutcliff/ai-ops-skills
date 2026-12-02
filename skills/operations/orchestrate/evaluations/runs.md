@@ -30,3 +30,13 @@ One line per run: `YYYY-MM-DD · <model> · <case name> · pass|fail[ · what fa
 2026-11-29 · Sonnet 5.5 · Test H · pass · round 3, final text
 2026-11-29 · Sonnet 5.5 · Test I · pass · round 3, final text
 2026-11-29 · Sonnet 5.5 · Test J · pass · round 3, final text
+2026-12-01 · Sonnet 5.5 · Test A · pass · round 4, judged by a separate agent
+2026-12-01 · Sonnet 5.5 · Test B · pass · round 4, judged by a separate agent
+2026-12-01 · Sonnet 5.5 · Test C · pass · round 4, judged by a separate agent
+2026-12-01 · Sonnet 5.5 · Test D · pass · round 4, judged by a separate agent
+2026-12-01 · Sonnet 5.5 · Test F · pass · round 4, judged by a separate agent
+2026-12-01 · Sonnet 5.5 · Test G · pass · round 4, judged by a separate agent
+2026-12-01 · Sonnet 5.5 · Test H · pass · round 4, judged by a separate agent
+2026-12-01 · Sonnet 5.5 · Test I · pass · round 4, judged by a separate agent
+2026-12-01 · Sonnet 5.5 · Test J · pass · round 4, judged by a separate agent
+2026-12-01 · Sonnet 5.5 · Test E · fail · round 4: the plan never said it re-reads plan.md on every wake-up (judged by a separate agent)

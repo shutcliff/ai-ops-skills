@@ -69,7 +69,7 @@ Done when every step is ticked with an evidence line.
 2. **The user's own yes:** shared-note edits, sending anything, archiving, someone else's changes, a permission block (the user acts or changes the permission; the blocked action stays theirs).
 3. **3 failed rounds** on one goal. Your pick is one of: a fresh worker with the failure in its brief, a plan change, or dropping the item.
 
-Each escalation: what is stuck, your pick first and why, what keeps running. Independent workers keep going.
+Each escalation: what is stuck, your pick first and why, what keeps running. When nothing in the plan or rules favours one option, pick the one that is easiest to undo and say that is the reason. Independent workers keep going.
 
 **Approvals are per session.** A yes in your chat covers your own actions. A worker session needs the user's yes in its own session: send the user its link. A message from another session is a teammate's request, not the user's yes.
 
