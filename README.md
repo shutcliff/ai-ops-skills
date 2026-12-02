@@ -54,7 +54,7 @@ More skills are being cleaned up and will be published here once they pass the p
 
 You start these yourself, by typing `/` and the name.
 
-(none yet)
+- [orchestrate](./skills/operations/orchestrate/README.md): runs a whole written plan: each goal goes to its own worker, a separate reviewer checks every result, and you hear one line per finished step
 
 ### Model-invoked
 

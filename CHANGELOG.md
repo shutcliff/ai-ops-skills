@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0
+
+- Promoted orchestrate to `operations/` (user-invoked, `/orchestrate`): runs a whole written plan. Each goal goes to one worker (a session in the Claude desktop app, a subagent anywhere else), a separate reviewer checks every result, progress and evidence go in the plan file, and the user hears one line per step and only 3 kinds of question. A first-run setup asks which folder holds the repos and which change rule to follow, and saves the answers. Uses task-router for models when installed. 10 proof cases.
+
 ## 0.6.0
 
 - Promoted task-router to `operations/` (model-invoked): picks the model and effort for every subagent and new session, two passes for batch work, at most 5 helpers at once, re-runs only failures. A `references/house-rules.md` file, when present, wins over its defaults. 6 proof cases, including one where it must start and one where it must stay quiet.

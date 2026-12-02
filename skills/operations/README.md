@@ -2,6 +2,10 @@
 
 Running operations with AI.
 
+## User-invoked
+
+- [orchestrate](./orchestrate/SKILL.md): runs a whole written plan through workers and a separate reviewer, until every Done-when item has evidence. Guide: [README](./orchestrate/README.md)
+
 ## Model-invoked
 
 - [agent-readiness-audit](./agent-readiness-audit/SKILL.md): a pass or fail report on whether an agent, skill or plugin is ready for someone other than its builder. Guide: [README](./agent-readiness-audit/README.md)
