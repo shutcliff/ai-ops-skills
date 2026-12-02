@@ -11,7 +11,7 @@
 - **Instructions-only skill:** a skill with no scripts whose own steps write nothing to a real system. Its proof is a dated pass for every proof case, not an automatic runner.
 - **Run log:** the dated list of proof case runs and their results, in a skill's `evaluations/`.
 - **Source:** the one place a skill is edited. For every skill here, this repo.
-- **Copy:** a skill placed in another plugin from the source, marked with its origin and version. _Avoid:_ fork, mirror.
+- **Copy:** a skill placed in another plugin from the source by a copy step. It does not name the source; the copy step records the version. _Avoid:_ fork, mirror.
 - **Scrub check:** a search for employer, colleague and client names that must return nothing.
 - **Leading words:** a short phrase repeated in a skill so the agent adopts the behaviour it names.
 - **No-op:** text in a skill that changes nothing when deleted.
