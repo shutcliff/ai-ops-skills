@@ -34,3 +34,17 @@ Skills live in bucket folders under `skills/`:
 - This repo is the **source** of every skill in it. A copy in another plugin (for example a company's internal plugin) is made by a copy step, never edited by hand, and does not name this repo; the copy step records which version it holds. What happens to a copy if the owner leaves: decision 0004.
 
 Terms used here: `GLOSSARY.md`.
+
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues on this repo (the skills' default, so no `issue-tracker.md`). Issues are public: the rule 8 scrub applies to every title, body and comment. Requests are judged against "What this repo is not" in `README.md`.
+
+### Triage labels
+
+Canonical names, unchanged. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` at the root, decisions in `.agents/adr/`. See `docs/agents/domain.md`.
